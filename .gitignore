@@ -1,0 +1,16 @@
+# 密钥与本地配置
+.env
+
+# 运行产物：缓存、日志、打印报告、扫描件
+data/
+
+# Python 缓存
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

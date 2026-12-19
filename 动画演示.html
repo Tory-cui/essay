@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>考场作文智能批改系统 · 动画演示</title>
+<style>
+:root{--bg:#0b1020;--cyan:#22d3ee;--violet:#a78bfa;--pink:#f472b6;--green:#34d399;--amber:#fbbf24;
+--text:#e5e9f2;--muted:#94a0bc;--line:rgba(255,255,255,.11);--card:rgba(255,255,255,.04);--mono:"Consolas","SF Mono",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:"Inter","PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+#app{position:fixed;inset:0;overflow:hidden;
+ background:radial-gradient(900px 500px at 0% -10%,rgba(34,211,238,.2),transparent 60%),
+            radial-gradient(900px 500px at 100% 0%,rgba(139,92,246,.22),transparent 60%),
+            linear-gradient(180deg,#0b1020 0%,#0d1226 100%)}
+#app::before{content:"";position:absolute;inset:0;pointer-events:none;
+ background-image:linear-gradient(rgba(34,211,238,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.05) 1px,transparent 1px);
+ background-size:48px 48px}
+#bg{position:absolute;inset:0;width:100%;height:100%}
+.top{position:absolute;top:0;left:0;right:0;height:52px;display:flex;align-items:center;justify-content:space-between;
+ padding:0 26px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--muted);z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-family:inherit;letter-spacing:.02em}
+.brand i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--cyan),var(--violet));display:grid;place-items:center;
+ font-style:normal;font-weight:800;color:#0b1020;font-size:11px;font-family:var(--mono)}
+.brand b{color:var(--text);font-size:14px;letter-spacing:.04em}
+.brand span{color:var(--muted);font-size:12px}
+.corner{position:absolute;width:22px;height:22px;border:2px solid rgba(34,211,238,.55);z-index:4;pointer-events:none}
+.c1{left:14px;top:62px;border-right:0;border-bottom:0}.c2{right:14px;top:62px;border-left:0;border-bottom:0}
+.c3{left:14px;bottom:76px;border-right:0;border-top:0}.c4{right:14px;bottom:76px;border-left:0;border-top:0}
+
+#stage{position:absolute;inset:52px 0 76px}
+.scene{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:16px 240px 10px 48px}
+.scene.active{display:flex}
+.rv{opacity:0;transform:translateY(16px) scale(.98);transition:opacity .45s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+.rv.on{opacity:1;transform:none}
+.pop{opacity:0;transform:scale(.6);transition:opacity .3s,transform .5s cubic-bezier(.3,1.6,.4,1)}
+.pop.on{opacity:1;transform:scale(1)}
+.mono{font-family:var(--mono);letter-spacing:.18em;font-size:12px;color:var(--cyan);text-transform:uppercase}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;backdrop-filter:blur(6px);position:relative}
+.card::after{content:"";position:absolute;left:18px;right:18px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(34,211,238,.7),transparent)}
+.h{font-size:clamp(18px,2.2vw,26px);font-weight:800;letter-spacing:.03em}
+.tag{display:inline-block;padding:4px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--muted);background:rgba(255,255,255,.03);transition:.3s}
+.tag.hot{color:#0b1020;background:linear-gradient(90deg,var(--cyan),var(--violet));border-color:transparent;font-weight:700;box-shadow:0 0 22px rgba(34,211,238,.45)}
+.badge{display:inline-block;padding:5px 16px;border-radius:999px;font-weight:800;font-size:15px}
+.b-yes{background:rgba(52,211,153,.15);color:var(--green);border:1px solid rgba(52,211,153,.45)}
+.b-no{background:rgba(244,114,182,.15);color:var(--pink);border:1px solid rgba(244,114,182,.45)}
+.btn{display:inline-block;padding:7px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:13px;color:var(--text)}
+.btn.pri{background:linear-gradient(90deg,#0ea5e9,#7c3aed);border:0;box-shadow:0 6px 20px rgba(14,165,233,.35);font-weight:700}
+
+/* ---------- 场景 1 开场 ---------- */
+.s1{flex-direction:column;text-align:center;gap:14px}
+.s1 .title{font-size:clamp(34px,5.2vw,66px);font-weight:800;letter-spacing:.06em;line-height:1.15;
+ background:linear-gradient(90deg,#e5e9f2 0%,#22d3ee 55%,#a78bfa 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+ background-size:220% 100%;animation:shine 3.2s linear infinite}
+@keyframes shine{to{background-position:-220% 0}}
+.s1 .sub{color:var(--muted);font-size:clamp(14px,1.5vw,18px);letter-spacing:.2em}
+.ring{position:absolute;left:calc(50% - min(37vh,380px));top:calc(50% - min(37vh,380px));width:min(74vh,760px);height:min(74vh,760px);border-radius:50%;border:1px solid rgba(34,211,238,.16);pointer-events:none;
+ animation:spin 28s linear infinite}
+.ring::before{content:"";position:absolute;top:-4px;left:50%;width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+.ring.r2{left:calc(50% - min(46vh,470px));top:calc(50% - min(46vh,470px));width:min(92vh,940px);height:min(92vh,940px);border-color:rgba(167,139,250,.13);animation-duration:40s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(900px,100%);margin-top:14px}
+.step{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left}
+.step b{display:block;font-family:var(--mono);font-size:11px;color:var(--cyan);letter-spacing:.14em}
+.step strong{display:block;font-size:17px;margin:2px 0}
+.step small{color:var(--muted);font-size:12px}
+
+/* ---------- 场景 2 录入 ---------- */
+.wrap{width:min(1080px,100%);display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:center}
+.tabs{display:flex;gap:8px;margin:12px 0}
+.paper{height:min(50vh,460px);aspect-ratio:3/4;margin:auto;background:#f7f8fb;border-radius:10px;padding:9% 8%;position:relative;overflow:hidden;
+ box-shadow:0 20px 50px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12)}
+.paper .ttl{height:8px;width:40%;background:#27324a;border-radius:4px;margin:0 auto 10%}
+.paper i{display:block;height:5px;background:#c3cadb;border-radius:3px;margin-bottom:9%;opacity:.9}
+.paper i:nth-child(3){width:92%}.paper i:nth-child(4){width:78%}.paper i:nth-child(5){width:95%}.paper i:nth-child(6){width:60%}
+.paper i:nth-child(8){width:88%}.paper i:nth-child(9){width:70%}.paper i:nth-child(10){width:94%}.paper i:nth-child(11){width:48%}
+.paper i:nth-child(13){width:90%}.paper i:nth-child(14){width:80%}
+.beam{position:absolute;left:0;right:0;top:0;height:26%;background:linear-gradient(180deg,transparent,rgba(34,211,238,.55) 85%,var(--cyan));
+ border-bottom:2px solid var(--cyan);animation:beam 2.4s ease-in-out infinite;mix-blend-mode:multiply}
+@keyframes beam{0%{transform:translateY(-110%)}100%{transform:translateY(420%)}}
+.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.qa div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--muted)}
+.qa b{display:block;color:var(--text);font-size:16px;font-family:var(--mono)}
+.qa em{font-style:normal;color:var(--green);font-size:11px}
+.ocr{margin-top:12px;font-size:13px;line-height:1.9;color:#c9d2e6}
+.ocr span{display:block;border-left:2px solid rgba(34,211,238,.5);padding-left:8px}
+.caret::after{content:"▍";color:var(--cyan);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- 场景 3 判定 ---------- */
+.essay{font-size:15px;line-height:2;color:#c9d2e6}
+.essay span{display:block;margin-bottom:4px}
+.name{display:inline-block;background:rgba(251,191,36,.35);border-radius:4px;padding:1px 4px;color:#fde68a;transition:.3s}
+.essay em:not(.on){display:none}
+.tok{display:inline-block;background:rgba(34,211,238,.22);border:1px dashed var(--cyan);border-radius:4px;padding:1px 6px;color:var(--cyan);font-family:var(--mono);font-size:13px}
+.shield{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:rgba(52,211,153,.18);border:1px solid rgba(52,211,153,.5);vertical-align:middle;margin-right:6px}
+.blocks{display:flex;align-items:center;gap:0;margin:14px 0 6px}
+.blk{width:64px;height:52px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);display:grid;place-items:center;font-family:var(--mono);font-size:13px;color:var(--muted);position:relative;transition:.3s}
+.blk.lit{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 18px rgba(34,211,238,.4);background:rgba(34,211,238,.12)}
+.lnk{flex:1;height:2px;background:linear-gradient(90deg,var(--cyan),var(--violet));position:relative;overflow:hidden}
+.lnk::after{content:"";position:absolute;inset:0;background:#fff;transform:translateX(-100%);animation:flow 1.6s linear infinite}
+@keyframes flow{to{transform:translateX(100%)}}
+.lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:0 0 6px}
+.verdict{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.num{font-family:var(--mono);font-size:clamp(30px,3.6vw,44px);font-weight:800;color:var(--green);text-shadow:0 0 24px rgba(52,211,153,.5)}
+.scan{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);box-shadow:0 0 16px var(--cyan);animation:scan 2.6s ease-in-out infinite;pointer-events:none}
+@keyframes scan{0%{top:8%}50%{top:90%}100%{top:8%}}
+
+/* ---------- 场景 4 分析 ---------- */
+.fork{width:min(1080px,100%);display:grid;grid-template-columns:1fr 1fr;gap:22px;position:relative}
+.core{position:absolute;left:50%;top:-8px;transform:translate(-50%,-50%);z-index:2;padding:8px 18px;border-radius:999px;background:#0b1020;border:1px solid rgba(34,211,238,.6);color:var(--cyan);font-family:var(--mono);font-size:13px;letter-spacing:.1em;box-shadow:0 0 24px rgba(34,211,238,.35);white-space:nowrap}
+.route{margin-top:26px}
+.route.h{border-color:rgba(34,211,238,.6);background:linear-gradient(135deg,rgba(34,211,238,.14),rgba(139,92,246,.1));box-shadow:0 0 34px rgba(34,211,238,.16)}
+.route .rh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.route h3{font-size:19px}
+.mini{width:100%;font-size:13px;border-collapse:collapse}
+.mini td,.mini th{border:1px solid var(--line);padding:6px 8px;text-align:left;color:#c9d2e6}
+.mini th{color:var(--muted);font-weight:600;font-size:12px}
+.arrow{color:var(--cyan);font-weight:800}
+.list li{list-style:none;display:flex;gap:8px;margin-bottom:8px;font-size:14px;color:#c9d2e6;align-items:flex-start}
+.list i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--violet);border:1px solid rgba(167,139,250,.5);border-radius:6px;padding:1px 6px;flex:none;margin-top:2px}
+
+/* ---------- 场景 5 报告 ---------- */
+.sheet{width:min(520px,46vw);background:#f7f8fb;color:#111;font-family:"Microsoft YaHei","PingFang SC",sans-serif;border-radius:6px;padding:26px 30px;box-shadow:0 30px 70px rgba(0,0,0,.55);font-size:13px;line-height:1.6}
+.sheet h2{font-size:18px;text-align:center;margin-bottom:2px}
+.sheet .meta{text-align:center;color:#555;font-size:11px;margin-bottom:12px}
+.sheet h4{font-size:14px;border-left:4px solid #111;padding-left:8px;margin:12px 0 6px}
+.sheet table{width:100%;border-collapse:collapse}
+.sheet td,.sheet th{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}
+.sheet th{color:#555;font-weight:600}
+.sheet .corebox{border:2px solid #111;padding:8px 12px;font-size:15px;font-weight:800;margin-top:12px}
+.sheet .wm{margin-top:14px;border-top:1px dashed #999;padding-top:6px;color:#555;font-size:11px;text-align:center;letter-spacing:.2em}
+.stats{display:grid;gap:12px;min-width:190px}
+.stat{padding:14px 18px}
+.stat b{display:block;font-family:var(--mono);font-size:clamp(24px,2.8vw,34px);color:var(--text)}
+.stat > span{color:var(--muted);font-size:12px;letter-spacing:.1em}
+
+/* ---------- 场景 6 复核 ---------- */
+.tri{width:min(1080px,100%);display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+.tri h3{font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.tri h3 em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--cyan);letter-spacing:.14em}
+.btns{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.log{font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.9}
+.log span{display:block}
+.log span::before{content:"› ";color:var(--green)}
+.bub{padding:8px 12px;border-radius:12px;font-size:13px;margin-bottom:8px;line-height:1.5}
+.bub.u{background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.35);margin-left:18%}
+.bub.a{background:rgba(167,139,250,.14);border:1px solid rgba(167,139,250,.35);margin-right:18%}
+.pwrap{position:relative;height:156px;margin-top:6px}
+.printer{width:124px;height:66px;border-radius:10px;border:2px solid var(--muted);position:absolute;left:50%;bottom:0;margin-left:-62px;background:#1b2748;z-index:3}
+.printer::before{content:"";position:absolute;left:16px;right:16px;top:-9px;height:10px;background:#e5e9f2;border-radius:3px}
+.printer::after{content:"";position:absolute;left:14px;bottom:12px;width:10px;height:10px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399}
+.out{width:84px;height:110px;background:#f7f8fb;position:absolute;left:50%;top:0;margin-left:-42px;z-index:1;border-radius:3px;padding:10px 8px;position:relative;z-index:2;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.4);animation:out 3s ease-in-out infinite alternate}
+.out i{display:block;height:4px;background:#c3cadb;border-radius:2px;margin-bottom:6px}
+.out i:first-child{background:#27324a;width:50%;margin:0 auto 8px}
+@keyframes out{from{transform:translateY(46px)}to{transform:translateY(0)}}
+
+/* ---------- 场景 7 结尾 ---------- */
+.s7{flex-direction:column;gap:18px;text-align:center}
+.chips{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.chip{display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:14px}
+.chip svg{flex:none}
+
+/* ---------- 吉祥物 ---------- */
+#buddy{position:absolute;right:34px;bottom:92px;width:132px;z-index:6;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+#buddy svg{width:118px;height:118px;filter:drop-shadow(0 0 18px rgba(34,211,238,.35));animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+.eye{fill:var(--cyan);transform-origin:center;animation:blink2 4.2s infinite}
+@keyframes blink2{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.glee{fill:none;stroke:var(--cyan);stroke-width:4;stroke-linecap:round;opacity:0}
+[data-mood="happy"] .eye{opacity:0}[data-mood="happy"] .glee{opacity:1}
+[data-mood="scan"] .eye{fill:var(--violet)}
+#bubble{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-size:13px;line-height:1.5;max-width:250px;margin-bottom:8px;position:relative;backdrop-filter:blur(6px)}
+#bubble::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:inherit;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+@media (max-width:1000px){#buddy{display:none}.scene{padding-right:48px}}
+
+/* ---------- 控制条 ---------- */
+.bar{position:absolute;left:0;right:0;bottom:0;height:76px;border-top:1px solid var(--line);background:rgba(9,13,26,.86);backdrop-filter:blur(8px);z-index:7;padding:10px 26px 12px}
+.prog{height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;margin-bottom:10px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 0 10px var(--cyan)}
+.ctl{display:flex;align-items:center;gap:14px}
+.ctl button{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:6px 13px;font-size:13px;cursor:pointer;font-family:inherit;transition:.2s}
+.ctl button:hover{border-color:var(--cyan);color:var(--cyan)}
+.ctl button.ic{width:34px;padding:6px 0;font-size:14px}
+.chaps{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.chaps button{padding:5px 11px;font-size:12px;border-radius:999px}
+.chaps button.cur{background:linear-gradient(90deg,var(--cyan),var(--violet));color:#0b1020;border-color:transparent;font-weight:700}
+.chaps button.done{color:var(--green);border-color:rgba(52,211,153,.4)}
+.hint{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.1em}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="bg"></canvas>
+<div class="top">
+  <div class="brand"><i>AI</i><b>智评 · 批改引擎</b><span>DeepSeek</span></div>
+  <div id="clock">SCENE 01 / 07</div>
+</div>
+<div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+
+<div id="stage">
+
+<section class="scene s1">
+  <div class="ring"></div><div class="ring r2"></div>
+  <div class="mono rv" data-at="200">AI GRADING ENGINE · 高中议论文 / 记叙文</div>
+  <h1 class="title rv" data-at="600">考场作文智能批改系统</h1>
+  <div class="sub rv" data-at="1400">先看骨架 · 再谈文笔 · 教师终审</div>
+  <div class="steps">
+    <div class="step pop" data-at="2100"><b>01</b><strong>录入</strong><small>扫描 / 拍摄 / 文件</small></div>
+    <div class="step pop" data-at="2700"><b>02</b><strong>判定</strong><small>有骨架 / 无骨架</small></div>
+    <div class="step pop" data-at="3300"><b>03</b><strong>分析</strong><small>润色文笔 / 解析结构</small></div>
+    <div class="step pop" data-at="3900"><b>04</b><strong>报告</strong><small>问题 → 方法 → 核心</small></div>
+  </div>
+</section>
+
+<section class="scene">
+  <div class="wrap">
+    <div class="card rv" data-at="200" style="position:relative">
+      <div class="mono">01 · 录入</div>
+      <div class="tabs" data-cycle-group="1100" data-start="900">
+        <span class="tag hot">扫描</span><span class="tag">拍摄</span><span class="tag">文件</span>
+      </div>
+      <div class="paper"><div class="ttl"></div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="beam"></div></div>
+    </div>
+    <div>
+      <div class="mono rv" data-at="900">本地质检 · 不花 token</div>
+      <div class="qa">
+        <div class="pop" data-at="1200">清晰度<b>128.4</b><em>合格</em></div>
+        <div class="pop" data-at="1500">亮度<b>198.2</b><em>合格</em></div>
+        <div class="pop" data-at="1800">送识别<b>1600px</b><em>已压缩</em></div>
+      </div>
+      <div class="card ocr rv" data-at="2500">
+        <div class="mono" style="margin-bottom:6px">deepseek-flash · 视觉识别</div>
+        <span class="rv" data-at="2900">“欲速则不达”，古人早已把话说明白。</span>
+        <span class="rv" data-at="3400">慢，是因为有些事情本来就没有捷径。</span>
+        <span class="rv" data-at="3900">屠呦呦和她的团队翻阅了两千多个药方……</span>
+        <span class="rv" data-at="4400">慢不等于拖沓。真正会慢的人，知道该在哪里停下来。</span>
+        <span class="rv" data-at="4900">慢下来，才看得清脚下的路。</span>
+        <div class="rv" data-at="5600"><span class="tag hot" style="margin-top:6px">识别出 5 段 · 请校对</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene">
+  <div class="wrap" style="grid-template-columns:.9fr 1.1fr">
+    <div>
+      <div class="mono rv" data-at="200">02 · 判定　1/3 脱敏与骨架判定</div>
+      <div class="essay card rv" data-at="800">
+        <span>我叫<em class="name rv" data-at="1000" data-until="2600">李华</em><em class="tok rv" data-at="2600">〔姓名1〕</em>，是<em class="name rv" data-at="1300" data-until="2600">阳光中学</em><em class="tok rv" data-at="2600">〔学校1〕</em><em class="name rv" data-at="1600" data-until="2600">初二（3）班</em><em class="tok rv" data-at="2600">〔班级1〕</em>的学生。</span>
+        <span style="color:var(--muted)">“欲速则不达”，古人早已把话说明白……</span>
+        <span style="color:var(--muted)">慢，是因为有些事情本来就没有捷径……</span>
+      </div>
+      <div class="rv" data-at="3200" style="margin-top:10px;font-size:14px"><span class="shield">✓</span>姓名、学校、班级在本地替换，原文不出本机</div>
+    </div>
+    <div>
+      <div class="card rv" data-at="3600" style="position:relative;overflow:hidden">
+        <div class="scan"></div>
+        <div class="lbl"><span>段落功能</span><span>链条闭合</span></div>
+        <div class="blocks">
+          <div class="blk">①</div><div class="lnk"></div><div class="blk">②</div><div class="lnk"></div><div class="blk">③</div><div class="lnk"></div><div class="blk">④</div><div class="lnk"></div><div class="blk">⑤</div>
+        </div>
+        <div class="lbl" style="margin-top:8px"><span>开头·点题</span><span>举例·分析</span><span>结尾·回扣</span></div>
+      </div>
+      <div class="card verdict rv" data-at="5200" style="margin-top:14px">
+        <span class="badge b-yes">有骨架</span>
+        <span style="color:var(--muted);font-size:14px">细分判定 <b style="color:var(--text)">成立</b> · 置信度</span>
+        <span class="num"><span data-count="0.92" data-start="5400" data-dur="1200" data-fix="2">0.00</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene">
+  <div class="fork">
+    <div class="core pop" data-at="300">2/3 · DeepSeek deepseek-flash</div>
+    <div class="card route rv" data-at="900" data-at-h="900">
+      <div class="rh"><span class="badge b-yes">有骨架</span><h3>文笔润色</h3></div>
+      <table class="mini">
+        <tr><th>原句</th><th>改句</th><th>理由</th></tr>
+        <tr class="rv" data-at="1700"><td>慢是很重要的</td><td class="arrow">→</td><td>慢，是对规律的尊重</td></tr>
+        <tr class="rv" data-at="2300"><td colspan="3" style="color:var(--muted)">理由：化抽象为具体</td></tr>
+        <tr class="rv" data-at="2900"><td>我们要慢下来</td><td class="arrow">→</td><td>我愿意慢一点</td></tr>
+        <tr class="rv" data-at="3400"><td colspan="3" style="color:var(--muted)">理由：去掉口号腔，保留学生语气</td></tr>
+      </table>
+    </div>
+    <div class="card route rv" data-at="1200" data-at-h="3900">
+      <div class="rh"><span class="badge b-no">无骨架</span><h3>骨架解析</h3></div>
+      <ul class="list">
+        <li class="rv" data-at="3900"><i>重建方案</i>开头点题 → 事例推进 → 转折 → 回扣中心</li>
+        <li class="rv" data-at="4500"><i>示范提纲</i>第 1 段 点题 · 第 2 段 事例 · 第 3 段 转折……</li>
+        <li class="rv" data-at="5100"><i>训练任务</i>请重新列一份提纲，并标注每段功能</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="scene">
+  <div class="wrap" style="grid-template-columns:auto 1fr;justify-items:center">
+    <div class="sheet rv" data-at="300">
+      <h2>作文批改报告</h2>
+      <div class="meta">题目：慢 · 507 字 · <span class="badge b-yes" style="font-size:12px;padding:1px 10px">有骨架</span></div>
+      <h4 class="rv" data-at="1200">一、问题</h4>
+      <table class="rv" data-at="1500"><tr><td style="width:24%"><b>只叙不议</b></td><td>第 2 段讲完事例，没有回到“慢”</td></tr></table>
+      <h4 class="rv" data-at="2600">二、解决方法 · 文笔润色</h4>
+      <table class="rv" data-at="2900"><tr><th>原句</th><th>改句</th><th>理由</th></tr>
+        <tr><td>慢是很重要的</td><td>慢，是对规律的尊重</td><td>化抽象为具体</td></tr></table>
+      <div class="corebox rv" data-at="4300">三、核心　慢不是落后，而是对规律的尊重</div>
+      <div class="wm rv" data-at="5300">系统推荐 · 待教师终审</div>
+    </div>
+    <div class="stats">
+      <div class="card stat rv" data-at="1800"><b><span data-count="3" data-start="1800" data-dur="800">0</span> 步</b><span>脱敏判定 → 分析 → 校验</span></div>
+      <div class="card stat rv" data-at="3300"><b><span data-count="6.8" data-start="3300" data-dur="1000" data-fix="1">0.0</span> 秒</b><span>整篇批改耗时（示例）</span></div>
+      <div class="card stat rv" data-at="4800"><b>3 段式</b><span>问题 → 方法 → 核心</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="scene">
+  <div class="tri">
+    <div class="card rv" data-at="200">
+      <h3><em>04</em>教师复核</h3>
+      <div class="btns">
+        <span class="btn pri pop" data-at="800">确认诊断</span><span class="btn pop" data-at="1200">修改诊断</span>
+        <span class="btn pop" data-at="1600">指定分支</span><span class="btn pop" data-at="2000">批注</span>
+      </div>
+      <div class="log">
+        <span class="rv" data-at="2600">确认诊断 · 教师确认系统推荐</span>
+        <span class="rv" data-at="3400">批注 · 结尾可以再具体一点</span>
+      </div>
+    </div>
+    <div class="card rv" data-at="500">
+      <h3><em>追问</em>继续问它</h3>
+      <div class="bub u rv" data-at="1200">为什么判定第 2 段“只叙不议”？</div>
+      <div class="bub a rv" data-at="2400"><span data-type data-start="2400" data-rate="38" data-full="第 2 段完整讲述了屠呦呦的经历，但段末没有一句话把事例拉回到“慢”这个论点，阅卷老师看不到分析与观点的咬合。"></span></div>
+    </div>
+    <div class="card rv" data-at="800" style="text-align:center">
+      <h3 style="justify-content:center"><em>打印</em>A4 报告</h3>
+      <div style="font-size:13px;color:var(--muted)">问题 → 方法 → 核心<br>一键发送到打印机</div>
+      <div class="pwrap"><div class="printer"></div>
+      <div class="out"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="scene s7">
+  <div class="mono rv" data-at="200">随时待命 · 演示不中断</div>
+  <div class="chips">
+    <div class="card chip pop" data-at="800"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>本地脱敏</div>
+    <div class="card chip pop" data-at="1300"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>离线模拟不断场</div>
+    <div class="card chip pop" data-at="1800"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>结果缓存 提速省 token</div>
+    <div class="card chip pop" data-at="2300"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>一键清空会话数据</div>
+  </div>
+  <h2 class="h rv" data-at="3000" style="font-size:clamp(24px,3.4vw,42px)">考场作文智能批改系统</h2>
+  <div class="rv" data-at="3600" style="color:var(--muted);letter-spacing:.3em">智评 · 批改引擎　感谢观看</div>
+</section>
+
+</div>
+
+<div id="buddy">
+  <div id="bubble">嗨！我是小智</div>
+  <svg viewBox="0 0 120 130" role="img" aria-label="吉祥物小智">
+    <line x1="60" y1="30" x2="60" y2="14" stroke="#22d3ee" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="60" cy="10" r="6" fill="#f472b6"><animate attributeName="opacity" values="1;.35;1" dur="1.4s" repeatCount="indefinite"/></circle>
+    <rect x="20" y="30" width="80" height="60" rx="24" fill="#1b2748" stroke="#22d3ee" stroke-width="2.5"/>
+    <rect x="31" y="46" width="58" height="32" rx="16" fill="#0a0f1f"/>
+    <rect class="eye" x="43" y="56" width="10" height="13" rx="5"/>
+    <rect class="eye" x="67" y="56" width="10" height="13" rx="5"/>
+    <path class="glee" d="M41 63 q5 -8 10 0"/><path class="glee" d="M69 63 q5 -8 10 0"/>
+    <ellipse cx="33" cy="74" rx="6" ry="3.5" fill="#f472b6" opacity=".55"/>
+    <ellipse cx="87" cy="74" rx="6" ry="3.5" fill="#f472b6" opacity=".55"/>
+    <rect x="38" y="94" width="44" height="26" rx="11" fill="#1b2748" stroke="#a78bfa" stroke-width="2.5"/>
+    <circle cx="60" cy="107" r="5" fill="#22d3ee"><animate attributeName="opacity" values="1;.3;1" dur="2s" repeatCount="indefinite"/></circle>
+    <circle cx="26" cy="104" r="7" fill="#a78bfa"/><circle cx="94" cy="104" r="7" fill="#a78bfa"/>
+  </svg>
+</div>
+
+<div class="bar">
+  <div class="prog"><i id="prog"></i></div>
+  <div class="ctl">
+    <button class="ic" id="prev" title="上一幕">‹</button>
+    <button class="ic" id="play" title="播放 / 暂停">❚❚</button>
+    <button class="ic" id="next" title="下一幕">›</button>
+    <button id="replay">重播</button>
+    <span class="hint" id="time">00:00 / 00:53</span>
+    <div class="chaps" id="chaps"></div>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+var DUR=[5200,7800,8600,7000,6800,6200,5200];
+var NAMES=["开场","录入","判定","分析","报告","复核","保障"];
+var MOOD=["happy","scan","scan","scan","happy","happy","happy"];
+var SAY=["嗨！我是小智，带你一分钟看懂作文批改",
+         "先把作文录进来：扫描、拍摄、传文件都可以",
+         "送出前先把姓名学校藏好，再看看骨架牢不牢",
+         "有骨架就润色文笔，没骨架就先把结构搭起来",
+         "报告只有三块：问题、方法、核心，一眼看完",
+         "最后由老师拍板，还能追问和打印",
+         "没网也不怕，我随时待命！"];
+var scenes=[].slice.call(document.querySelectorAll('.scene'));
+var TOTAL=DUR.reduce(function(a,b){return a+b},0);
+var cur=-1,sceneT=0,last=0,paused=false,raf;
+var prog=document.getElementById('prog'),play=document.getElementById('play'),
+    time=document.getElementById('time'),clock=document.getElementById('clock'),
+    bubble=document.getElementById('bubble'),chaps=document.getElementById('chaps');
+
+function fmt(ms){var s=Math.floor(ms/1000);return ("0"+Math.floor(s/60)).slice(-2)+":"+("0"+(s%60)).slice(-2)}
+function sumBefore(i){var s=0;for(var k=0;k<i;k++)s+=DUR[k];return s}
+
+function paint(el,t){
+  var i,n,k;
+  n=el.querySelectorAll('[data-at]');
+  for(i=0;i<n.length;i++){var at=+n[i].getAttribute('data-at'),un=n[i].getAttribute('data-until');
+    n[i].classList.toggle('on',t>=at&&(un===null||t<+un));}
+  n=el.querySelectorAll('[data-type]');
+  for(i=0;i<n.length;i++){var s=+(n[i].getAttribute('data-start')||0),r=+(n[i].getAttribute('data-rate')||40),
+    full=n[i].getAttribute('data-full')||n[i].textContent;n[i].setAttribute('data-full',full);
+    n[i].textContent=full.slice(0,Math.max(0,Math.floor((t-s)/r)));}
+  n=el.querySelectorAll('[data-count]');
+  for(i=0;i<n.length;i++){var st=+(n[i].getAttribute('data-start')||0),du=+(n[i].getAttribute('data-dur')||800),
+    v=+n[i].getAttribute('data-count'),fx=+(n[i].getAttribute('data-fix')||0),p=Math.min(1,Math.max(0,(t-st)/du));
+    n[i].textContent=(v*p).toFixed(fx);}
+  n=el.querySelectorAll('[data-cycle-group]');
+  for(i=0;i<n.length;i++){var per=+n[i].getAttribute('data-cycle-group'),s0=+(n[i].getAttribute('data-start')||0),
+    kids=n[i].children,idx=Math.max(0,Math.floor((t-s0)/per))%kids.length;
+    for(k=0;k<kids.length;k++)kids[k].classList.toggle('hot',t>=s0&&k===idx);}
+  n=el.querySelectorAll('[data-at-h]');
+  for(i=0;i<n.length;i++)n[i].classList.toggle('h',t>=+n[i].getAttribute('data-at-h')&&t<+n[i].getAttribute('data-at-h')+3000);
+}
+
+function go(i,keep){
+  cur=Math.max(0,Math.min(scenes.length-1,i));
+  sceneT=keep?sceneT:0;
+  scenes.forEach(function(s,k){s.classList.toggle('active',k===cur)});
+  document.body.setAttribute('data-mood',MOOD[cur]);
+  bubble.textContent=SAY[cur];
+  clock.textContent="SCENE 0"+(cur+1)+" / 0"+scenes.length;
+  [].slice.call(chaps.children).forEach(function(b,k){b.className=k===cur?'cur':k<cur?'done':''});
+  paint(scenes[cur],sceneT);
+  sync();
+}
+function sync(){
+  play.textContent=paused?'▶':'❚❚';
+  time.textContent=fmt(sumBefore(cur)+sceneT)+" / "+fmt(TOTAL);
+  prog.style.width=(100*(sumBefore(cur)+sceneT)/TOTAL)+'%';
+}
+function loop(ts){
+  if(cur>=0&&!paused){
+    sceneT+=ts-last;
+    if(sceneT>=DUR[cur]){
+      if(cur<scenes.length-1){go(cur+1);}
+      else{sceneT=DUR[cur];paused=true;sync();}
+    }else{paint(scenes[cur],sceneT);}
+    sync();
+  }
+  last=ts;raf=requestAnimationFrame(loop);
+}
+function toggle(){
+  if(paused&&cur===scenes.length-1&&sceneT>=DUR[cur])go(0);
+  paused=!paused;last=performance.now();sync();
+}
+
+play.onclick=toggle;
+document.getElementById('prev').onclick=function(){go(cur-1);paused=false;last=performance.now()};
+document.getElementById('next').onclick=function(){go(cur+1);paused=false;last=performance.now()};
+document.getElementById('replay').onclick=function(){go(0);paused=false;last=performance.now()};
+NAMES.forEach(function(name,k){var b=document.createElement('button');b.textContent=(k+1)+" "+name;
+  b.onclick=function(){go(k);paused=false;last=performance.now()};chaps.appendChild(b);});
+document.addEventListener('keydown',function(e){
+  if(e.code==='Space'){e.preventDefault();toggle();}
+  else if(e.code==='ArrowRight'){go(cur+1);paused=false;last=performance.now();}
+  else if(e.code==='ArrowLeft'){go(cur-1);paused=false;last=performance.now();}
+  else if(e.key==='r'||e.key==='R'){go(0);paused=false;last=performance.now();}
+});
+
+/* 粒子连线背景 */
+var cv=document.getElementById('bg'),cx=cv.getContext('2d'),pts=[],W,H;
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+size();addEventListener('resize',size);
+for(var p=0;p<64;p++)pts.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+  vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:Math.random()*1.6+.6});
+(function bg(){
+  cx.clearRect(0,0,W,H);
+  for(var a=0;a<pts.length;a++){var q=pts[a];q.x+=q.vx;q.y+=q.vy;
+    if(q.x<0||q.x>W)q.vx*=-1;if(q.y<0||q.y>H)q.vy*=-1;
+    cx.beginPath();cx.arc(q.x,q.y,q.r,0,6.283);cx.fillStyle='rgba(34,211,238,.55)';cx.fill();
+    for(var b=a+1;b<pts.length;b++){var o=pts[b],dx=q.x-o.x,dy=q.y-o.y,d=dx*dx+dy*dy;
+      if(d<150*150){cx.beginPath();cx.moveTo(q.x,q.y);cx.lineTo(o.x,o.y);
+        cx.strokeStyle='rgba(34,211,238,'+(0.14*(1-d/22500)).toFixed(3)+')';cx.lineWidth=.7;cx.stroke();}}}
+  requestAnimationFrame(bg);
+})();
+
+/* 支持直接跳到某一幕：地址后加 #4 表示第 4 幕，#4@3000 表示第 4 幕第 3 秒并暂停 */
+var m=/(\d)(?:@(\d+))?/.exec(location.hash||"");
+if(m){go(+m[1]-1);if(m[2]){sceneT=Math.min(+m[2],DUR[cur]-1);paint(scenes[cur],sceneT);}paused=true;}
+else{go(0);paused=false;}
+sync();raf=requestAnimationFrame(loop);
+
+/* 录制接口：按整片时间（毫秒）定格到某一帧，供导出视频时逐帧截取使用；正常播放不受影响 */
+window.__seek=function(t){
+  var acc=0,k=0;
+  while(k<DUR.length-1&&t>=acc+DUR[k]){acc+=DUR[k];k++;}
+  go(k);sceneT=Math.max(0,Math.min(t-acc,DUR[k]-1));paused=true;paint(scenes[cur],sceneT);sync();
+};
+})();
+</script>
+</body>
+</html>

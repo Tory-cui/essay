@@ -1,0 +1,59 @@
+app:
+  title: "中学语文考场作文智能批改 Demo"
+
+llm:
+  base_url: "https://api.deepseek.com/v1"
+  api_key: ""
+  # deepseek-chat 已于 2026-07-24 停用；deepseek-flash 支持图片输入与 JSON 输出
+  judge_model: "deepseek-flash"
+  branch_model: "deepseek-flash"
+  ocr_model: "deepseek-flash"
+  # 思考模式默认开启且耗时长，批改场景关闭以提速省 token
+  thinking: false
+  judge_timeout: 25
+  branch_timeout: 40
+  ocr_timeout: 60
+  judge_max_tokens: 400      # 判定只输出结论、置信度和 3 条证据
+  polish_max_tokens: 1200   # 有骨架：只做文笔润色
+  skeleton_max_tokens: 1200  # 无骨架：只做骨架解析
+  ocr_max_tokens: 3000
+  judge_temperature: 0.2
+  branch_temperature: 0.4
+  ocr_temperature: 0.1
+  max_retry: 1
+
+image:
+  max_side: 1600        # 送模型前把长边压到 1600 像素（模型内部还会缩到约 1300）
+  jpeg_quality: 85
+  sharpness_min: 40     # 拉普拉斯方差低于此值提示照片模糊
+  brightness_min: 50     # 平均亮度低于此值提示照片过暗（白纸照片亮度天然偏高，不检测过曝）
+
+cache:
+  enabled: true
+  directory: "data/cache"
+
+privacy:
+  anonymize: true
+  sample_library: false
+
+review:
+  watermark: "系统推荐，待教师终审"
+
+printing:
+  directory: "data/reports"
+  auto_open: true      # 生成报告后自动在浏览器中弹出打印窗口
+
+scan:
+  backend: "mock"       # naps2 | mock：mock 读取 samples/images 下的样例图片，用于没有扫描仪的演示
+  naps2_cli: ""        # NAPS2.Console.exe 路径，留空则自动查找默认安装位置
+  profile: ""          # NAPS2 中配置好的扫描方案名；留空则用 --noprofile + device
+  device: ""           # 扫描仪设备名（naps2.console --listdevices --driver wia 可查看）
+  driver: "wia"
+  dpi: 300
+  deskew: true
+  timeout: 120
+  output_dir: "data/scan"
+  mock_image: ""       # 留空则使用 samples/images 中按文件名排序的第一张
+
+logging:
+  directory: "data/logs"
