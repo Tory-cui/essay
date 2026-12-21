@@ -9,6 +9,7 @@ sys.path.insert(0, ROOT)
 import streamlit as st
 
 from core.call_log import CallLog
+from core.cloud import access_password, check_password, is_public
 from core.config_loader import CONFIG
 from core.image_prep import prepare_image, quality_warnings
 from core.llm_client import LLMClient, LLMError
@@ -84,9 +85,25 @@ def do_scan():
 
 theme.inject()
 
+PUBLIC = is_public()
+
+# 公网访问口令门：未配置口令或本地模式直接放行
+if access_password() and not st.session_state.get("authenticated"):
+    st.markdown("### 访问验证")
+    pwd = st.text_input("请输入访问口令", type="password", key="gate_pwd")
+    if st.button("进入", type="primary"):
+        if check_password(pwd):
+            st.session_state.authenticated = True
+            st.rerun()
+        else:
+            st.error("口令不正确，请重试。")
+    st.stop()
+
 with st.sidebar:
     theme.render_sidebar_brand("DeepSeek · %s" % CONFIG.get("llm.judge_model", ""))
-    api_key = st.text_input("DeepSeek API Key", type="password", help="留空则读取 .env 或环境变量 DEEPSEEK_API_KEY")
+    key_help = ("公网演示：请填入你自己的 DeepSeek API Key（仅本次会话使用，不写入服务器）"
+                if PUBLIC else "留空则读取 .env 或环境变量 DEEPSEEK_API_KEY")
+    api_key = st.text_input("DeepSeek API Key", type="password", help=key_help)
     client = LLMClient(api_key)
     if client.available():
         theme.status_line(True, "密钥已配置 · %s" % client.base_url, "")
@@ -111,13 +128,16 @@ with st.container(border=True):
                                   key="input_method", width="stretch")
     raw = None
     if method == "扫描":
-        if str(CONFIG.get("scan.backend", "naps2")) == "mock":
+        if PUBLIC:
+            st.info("公网环境无法连接本机扫描仪，请改用「拍摄」或「文件」上传作文照片。")
+        elif str(CONFIG.get("scan.backend", "naps2")) == "mock":
             st.caption("演示模式：扫描读取内置样例图片")
         elif find_naps2(CONFIG):
             st.caption("已检测到 NAPS2：%s" % find_naps2(CONFIG))
         else:
             st.warning("未检测到 NAPS2，请安装后使用扫描，或改用「拍摄 / 文件」。")
-        st.button("开始扫描", type="primary", icon=":material/print:", width="stretch", on_click=do_scan)
+        if not PUBLIC:
+            st.button("开始扫描", type="primary", icon=":material/print:", width="stretch", on_click=do_scan)
         if st.session_state.get("scan_error"):
             st.error(st.session_state.scan_error)
     elif method == "拍摄":
@@ -239,7 +259,7 @@ if result:
 
     with st.container(border=True):
         views.render_print(result, lambda: st.session_state.update(
-            print_path=open_print_dialog(result, CONFIG)))
+            print_path=open_print_dialog(result, CONFIG)), public=PUBLIC)
 
     with st.expander("调用日志"):
         views.render_log(_log())

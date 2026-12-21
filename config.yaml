@@ -1,5 +1,8 @@
 app:
   title: "中学语文考场作文智能批改 Demo"
+  # 公网部署：以下两项也可在 Streamlit Cloud 的 Secrets 里配置（优先级更高）
+  public_mode: false          # 公网部署时设为 true，启用打印/扫描降级
+  access_password: ""         # 访问口令，留空则不设防；评审现场建议设置一个
 
 llm:
   base_url: "https://api.deepseek.com/v1"

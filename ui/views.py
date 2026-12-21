@@ -83,17 +83,24 @@ def render_report(result):
         st.caption("本地校验修正：" + "；".join(result["fixes"]))
 
 
-def render_print(result, on_print):
+def render_print(result, on_print, public=False):
     left, right = st.columns([1, 3])
-    left.button("生成并发送到打印机", type="primary", icon=":material/print:", width="stretch", on_click=on_print)
+    if public:
+        left.caption("公网环境无法调用本地打印机，请下载报告后用浏览器打印。")
+    else:
+        left.button("生成并发送到打印机", type="primary", icon=":material/print:", width="stretch", on_click=on_print)
     with right:
         st.download_button("下载报告（HTML）", data=print_report.build_html(result), file_name="作文批改报告.html",
                            mime="text/html", icon=":material/download:")
     path = st.session_state.get("print_path")
-    if path:
+    if path and not public:
         st.success("已生成打印文件并打开打印窗口：%s" % path)
     with st.expander("打印预览"):
-        st.components.v1.html(print_report.build_html(result), height=700, scrolling=True)
+        preview = print_report.build_html(result)
+        if hasattr(st, "iframe"):
+            st.iframe(preview, height=700, scrolling=True)
+        else:
+            st.components.v1.html(preview, height=700, scrolling=True)
 
 
 def render_chat(history):
